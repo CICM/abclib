@@ -482,7 +482,7 @@ with {
     P = outputs(la);
     //The VBAP decoder uses VBAP compensation: it balances the regular decoder output enabling to use irregular angular setup.
     Q = max(2*N+2, P);
-    iVBAPDecoder = ho.decoder(N, Q) : par(i, Q, circularScaledVBAP(la, (i * 360 / Q - direct * shift) * direct)) :> si.bus(P);
+    iVBAPDecoder = ho.decoder(N, Q) : par(i, Q, ho.circularScaledVBAP(la, (i * 360 / Q - direct * shift) * direct)) :> si.bus(P);
 };
 
 
@@ -528,7 +528,7 @@ with {
         gDecoderStereo = ho.decoderStereo(N) : (*(g), *(g)) : (leftDispatcher, rightDispatcher) :> (_,_);
     };
     //
-    thisDecoder = si.bus(2*N+1) <: (si.bus(2*N+1), si.bus(2*N+1)) : (imlsDecoder(N, la, direct, shift), paddedStereoDecoder(N, P)) : (par(i, P, *(ambi)), *(st), *(st), si.bus(P-2))  :> si.bus(P) : par(i, P, *(g));
+    thisDecoder = si.bus(2*N+1) <: (si.bus(2*N+1), si.bus(2*N+1)) : (ho.imlsDecoder(N, la, direct, shift), paddedStereoDecoder(N, P)) : (par(i, P, *(ambi)), *(st), *(st), si.bus(P-2))  :> si.bus(P) : par(i, P, *(g));
 };
 
 
@@ -804,7 +804,7 @@ mirror(N, fa) = (*(1), par(i, N, (*(fa), *(1))));
 // map_test = ho.map(1, monoSignal(440), 0.5, 0.0);
 // ```
 //-----------------------------------------------------
-map(N, x, r, a) = encoder(N, x * volume(r), a) : wider(N, ouverture(r))
+map(N, x, r, a) = ho.encoder(N, x * volume(r), a) : ho.wider(N, ouverture(r))
 with {
     volume(r) = 1. / (r * r * (r > 1) + (r <= 1));
     ouverture(r) = r * (r < 1) + (r >= 1);
@@ -968,7 +968,7 @@ with {
 // #### Usage
 //
 // ```
-// _,_, ... : fxDecorrelation(N, d, wf, fa, fd, tf) : _,_, ...
+// si.bus(2*N+1) : fxDecorrelation(N, d, wf, fa, fd, tf) : si.bus(2*N+1)
 // ```
 //
 // Where:
@@ -990,7 +990,7 @@ with {
 // fxDecorrelation_slider_test = ho.encoder(1, os.tosc(440), 0.0) : ho.fxDecorrelation(1, 64, hslider("fxDecorrelation:wf", 5, 0.1, 50, 0.1), hslider("fxDecorrelation:fa", 0.5, 0, 1, 0.01), hslider("fxDecorrelation:fd", 0.2, 0, 1, 0.01), hslider("fxDecorrelation:tf", 0, 0, 21, 1));
 // ```
 //-----------------------------
-fxDecorrelation(N, d, wf, fa, fd, tf) = fxDelay(N, ld, wf, lf)
+fxDecorrelation(N, d, wf, fa, fd, tf) = ho.fxDelay(N, ld, wf, lf)
 with {
     //number of components
     P = 2*N+1 ; 
@@ -1045,7 +1045,7 @@ with {
 // #### Usage
 //
 // ```
-// _ : synDecorrelation(N, d, wf, fa, fd, tf) : _,_, ...
+// _ : synDecorrelation(N, d, wf, fa, fd, tf) : si.bus(2*N+1)
 // ```
 //
 // Where:
@@ -1087,7 +1087,7 @@ with {
     };
     //duration in samples computed as a sum of the 22 cases//
     dur(d, i, p, fa, tf) = sum(ind, 22, elemdur(d, i, p, fa, tf, ind)) : int;
-    thisSynDecorrelation = synDelay(N, ld, wf, lf) : fxGain(N, lg) ;
+    thisSynDecorrelation = ho.synDelay(N, ld, wf, lf) : ho.fxGain(N, lg) ;
 };
 
 //-------`(ho.)fxRingMod`----------
@@ -1120,7 +1120,7 @@ with {
 // #### Usage
 //
 // ```
-// _,_, ... : fxRingMod(N, f0, fa, tf) : _,_, ...
+// si.bus(2*N+1) : fxRingMod(N, f0, fa, tf) : si.bus(2*N+1)
 // ```
 //
 // Where:
@@ -1188,7 +1188,7 @@ with {
 // #### Usage
 //
 // ```
-// _ : synRingMod(N, f0, fa, tf) : _,_, ...
+// _ : synRingMod(N, f0, fa, tf) : si.bus(2*N+1)
 // ```
 //
 // Where:
@@ -1235,7 +1235,7 @@ with {
 // #### Usage
 //
 // ```
-// _,_, ... : fxDelay(N, ld, wf, lf) : _,_, ...
+// si.bus(2*N+1) : fxDelay(N, ld, wf, lf) : si.bus(2*N+1)
 // ```
 //
 // Where:
@@ -1261,7 +1261,7 @@ with{
 // #### Usage
 //
 // ```
-// _ : synDelay(N, ld, wf, lf) : _,_, ...
+// _ : synDelay(N, ld, wf, lf) : si.bus(2*N+1).
 // ```
 //
 // Where:
@@ -1271,7 +1271,7 @@ with{
 // * `wf`: window frequency (in Hz) for the overlapped delay
 // * `lf`: list of feedback amont
 //-----------------------------
-synDelay(N, ld, wf, lf) = _ <: si.bus(2*N+1) : fxDelay(N, ld, wf, lf);
+synDelay(N, ld, wf, lf) = _ <: si.bus(2*N+1) : ho.fxDelay(N, ld, wf, lf);
 
 
 //-------`(ho.)fxGain`----------
@@ -1284,7 +1284,7 @@ synDelay(N, ld, wf, lf) = _ <: si.bus(2*N+1) : fxDelay(N, ld, wf, lf);
 // #### Usage
 //
 // ```
-// _,_, ... : fxGain(N, lg) : _,_, ...
+// si.bus(2*N+1) : fxGain(N, lg) : si.bus(2*N+1)
 // ```
 //
 // Where:
@@ -1304,7 +1304,7 @@ fxGain(N, lg) = par(i, 2*N+1, (_ * ba.take(i+1, lg)));
 // #### Usage
 //
 // ```
-// _ : synGain(N, lg) : _,_, ...
+// _ : synGain(N, lg) : si.bus(2*N+1)
 // ```
 //
 // Where:
@@ -1312,7 +1312,7 @@ fxGain(N, lg) = par(i, 2*N+1, (_ * ba.take(i+1, lg)));
 // * `N`: the ambisonic order (constant numerical expression)
 // * `lg`: list of gains
 //-----------------------------
-synGain(N, lg) = _ <: si.bus(2*N+1) : fxGain(N, lg);
+synGain(N, lg) = _ <: si.bus(2*N+1) : ho.fxGain(N, lg);
 
 //TYPES OF DISTRIBUTIONS: 22 EASING FUNCTIONS FROM [0, 1] to [0,1]
 //(i+1)/p belongs to [0, 1] and its image by any function in the list also belongs to the interval
@@ -1451,7 +1451,7 @@ with {
 // #### Usage
 //
 // ```
-// _ : rEncoder3D(N, azsp, elsp, az, el, it) : _,_, ...
+// _ : rEncoder3D(N, azsp, elsp, az, el, it) : si.bus((N+1)*(N+1))
 // ```
 //
 // Where:
@@ -1473,7 +1473,7 @@ with {
 //-----------------------------
 rEncoder3D(N, azsp, elsp, az, el, it) = this3DEncoder
 with {
-    basic3DEncoder(sig, ang1, ang2) = encoder3D(N, sig, ang1, ang2);
+    basic3DEncoder(sig, ang1, ang2) = ho.encoder3D(N, sig, ang1, ang2);
     this3DEncoder = (_, rotationOrStaticAzim, rotationOrStaticElev) : basic3DEncoder
     with {
         x1 = (os.phasor(1, azsp), az, 1) : (+, _) : fmod : *(2 * ma.PI);
@@ -1493,7 +1493,7 @@ with {
 // #### Usage
 //
 // ```
-// _ : aleaEncoder3D(N, freq, azimuth, elevation, deltaAzimuth, deltaElevation, indA, indE) : _,_, ...
+// _ : aleaEncoder3D(N, freq, azimuth, elevation, deltaAzimuth, deltaElevation, indA, indE) : si.bus((N+1)*(N+1))
 // ```
 //
 // Where:
@@ -1520,7 +1520,7 @@ aleaEncoder3D(N, freq, azimuth, elevation, deltaAzimuth, deltaElevation, indA, i
             noiseValE = rndValE / 2147483647.0;
 			randomAzimuth = noiseValA : *(deltaAzimuth / 2) : +(azimuth) : temporalFilter : ba.line(dt) : *(ma.PI) : /(180);
             randomElevation = noiseValE : *(deltaElevation / 2) : +(elevation) : temporalFilter : ba.line(dt) : *(ma.PI) : /(180);
-            basic3DEncoder(sig, ang1, ang2) = encoder3D(N, sig, ang1, ang2);
+            basic3DEncoder(sig, ang1, ang2) = ho.encoder3D(N, sig, ang1, ang2);
             thisAleaEncoder3D = (_, randomAzimuth, randomElevation) : basic3DEncoder;
 };
 
@@ -1531,7 +1531,7 @@ aleaEncoder3D(N, freq, azimuth, elevation, deltaAzimuth, deltaElevation, indA, i
 // #### Usage
 //
 // ```
-// _,_, ... : multiEncoder(N, lspeed, langle, it) : _,_, ...
+// si.bus(P) : multiEncoder(N, lspeed, langle, it) : si.bus((N+1)*(N+1))
 // ```
 //
 // Where:
@@ -1543,7 +1543,7 @@ aleaEncoder3D(N, freq, azimuth, elevation, deltaAzimuth, deltaElevation, indA, i
 // * `lEl` : a list of elevation angles in radians on the unit circle to localize the sources (one angle per input signal) when their elevation speed is 0
 // * `it` : interpolation time (in milliseconds) between the rotation and the fixed modes.
 //-----------------------------
-multiEncoder3D(N, lAzSpeed, lElSpeed, lAz, lEl, it) = par(i, P, rEncoder3D(N, ba.take(i+1, lAzSpeed), ba.take(i+1, lElSpeed), ba.take(i+1, lAz), ba.take(i+1, lEl), it)) :> si.bus((N+1)*(N+1))
+multiEncoder3D(N, lAzSpeed, lElSpeed, lAz, lEl, it) = par(i, P, ho.rEncoder3D(N, ba.take(i+1, lAzSpeed), ba.take(i+1, lElSpeed), ba.take(i+1, lAz), ba.take(i+1, lEl), it)) :> si.bus((N+1)*(N+1))
 with {
     P = outputs(lAzSpeed); //all lists are supposed to have the same length
 };
@@ -1558,7 +1558,7 @@ with {
 // #### Usage
 //
 // ```
-// _,_, ... : multiAleaEncoder(N, lFreq, lAngle, lDeltaAngle) : _,_, ...
+// si.bus(P) : multiAleaEncoder(N, lFreq, lAngle, lDeltaAngle) : si.bus((N+1)*(N+1))
 // ```
 //
 // Where:
@@ -1570,7 +1570,7 @@ with {
 // * `lDeltaAz` : a list of ranges of azimuth variation of each source in degrees
 // * `lDeltaEl` : a list of ranges of elevation variation of each source in degrees
 //-----------------------------
-multiAleaEncoder3D(N, lFreq, lAz, lEl, lDeltaAz, lDeltaEl) = par(i, P, aleaEncoder3D(N, ba.take(i+1, lFreq), ba.take(i+1, lAz), ba.take(i+1, lEl), ba.take(i+1, lDeltaAz), ba.take(i+1, lDeltaEl), 2*i, 2*i+1)) :> si.bus((N+1)*(N+1))
+multiAleaEncoder3D(N, lFreq, lAz, lEl, lDeltaAz, lDeltaEl) = par(i, P, ho.aleaEncoder3D(N, ba.take(i+1, lFreq), ba.take(i+1, lAz), ba.take(i+1, lEl), ba.take(i+1, lDeltaAz), ba.take(i+1, lDeltaEl), 2*i, 2*i+1)) :> si.bus((N+1)*(N+1))
 with {
     P = outputs(lFreq); //all lists are supposed to have the same length
 };
@@ -1599,7 +1599,7 @@ with {
     P = outputs(la);
     azim(i) = ba.take(i+1, la) * ma.PI / 180. ; 
     elev(i) = ba.take(i+1, le) * ma.PI / 180. ; 
-    speaker(N,theta,phi) = _/(2), si.bus(((N+1)^2)-1), encoder3D(N, 2/P, theta, phi) : si.dot((N+1)^2);
+    speaker(N,theta,phi) = _/(2), si.bus(((N+1)^2)-1), ho.encoder3D(N, 2/P, theta, phi) : si.dot((N+1)^2);
 };
 
 
@@ -1731,7 +1731,7 @@ with {
     optm = (ot == 1) : si.smoo;
     opti = (ot == 2) : si.smoo;
     bus3D = si.bus((N+1)*(N+1));
-    thisOptimizer = ((bus3D  <: ((bus3D:optimBasic3D(N)), (bus3D:optimMaxRe3D(N)), (bus3D:optimInPhase3D(N)))), ((optb <: bus3D), (optm <: bus3D), (opti <: bus3D))) : ro.interleave(3*(N+1)*(N+1), 2) : par(i, 3*(N+1)*(N+1), *) :> bus3D;
+    thisOptimizer = ((bus3D  <: ((bus3D:ho.optimBasic3D(N)), (bus3D:ho.optimMaxRe3D(N)), (bus3D:ho.optimInPhase3D(N)))), ((optb <: bus3D), (optm <: bus3D), (opti <: bus3D))) : ro.interleave(3*(N+1)*(N+1), 2) : par(i, 3*(N+1)*(N+1), *) :> bus3D;
 };
 
 
@@ -1746,7 +1746,7 @@ with {
 // #### Usage
 //
 // ```
-// _,_, ... : vectorVE3D(laz, lel) : _,_,_,_,_,_
+// si.bus((N+1)*(N+1)) : vectorVE3D(laz, lel) : _,_,_,_,_,_
 // ```
 //
 // Where:
@@ -1785,7 +1785,7 @@ thisVectorVE3D = si.bus(p) <: si.bus(p), (parSquare(p)<:si.bus(p), (simpleSum(p)
 // #### Usage
 //
 // ```
-// _ : wider3D(N,w) : _
+// si.bus((N+1)*(N+1)) : wider3D(N,w) : si.bus((N+1)*(N+1))
 // ```
 //
 // Where:
@@ -1831,7 +1831,7 @@ with {
 // #### Usage
 //
 // ```
-// _,_, ... : fxDecorrelation3D(N, d, wf, fa, fd, tf, md) : _,_, ...
+// si.bus((N+1)*(N+1)) : fxDecorrelation3D(N, d, wf, fa, fd, tf, md) : si.bus((N+1)*(N+1))
 // ```
 //
 // Where:
@@ -1894,7 +1894,7 @@ with {
 // #### Usage
 //
 // ```
-// _ : synDecorrelation3dD(N, d, wf, fa, fd, tf, md) : _,_, ...
+// _ : synDecorrelation3dD(N, d, wf, fa, fd, tf, md) : si.bus((N+1)*(N+1))
 // ```
 //
 // Where:
@@ -1907,7 +1907,7 @@ with {
 // * `tf`: type of function of delay distribution (integer, between 0 and 21)
 // * `md`: type of distribution ordering (integer between 0 and 2)
 //-----------------------------
-synDecorrelation3D(N, d, wf, fa, fd, tf, mode) = _ <: fxDecorrelation3D(N, d, wf, fa, fd, tf, mode); 
+synDecorrelation3D(N, d, wf, fa, fd, tf, mode) = _ <: ho.fxDecorrelation3D(N, d, wf, fa, fd, tf, mode); 
 
 
 //-------`(ho.)fxRingMod3D`----------
@@ -1938,7 +1938,7 @@ synDecorrelation3D(N, d, wf, fa, fd, tf, mode) = _ <: fxDecorrelation3D(N, d, wf
 // #### Usage
 //
 // ```
-// _,_, ... : fxRingMod3D(N, f0, fa, tf, md) : _,_, ...
+// si.bus((N+1)*(N+1)) : fxRingMod3D(N, f0, fa, tf, md) : si.bus((N+1)*(N+1))
 // ```
 //
 // Where:
@@ -1996,7 +1996,7 @@ with {
 // #### Usage
 //
 // ```
-// _ : synRingMod3D(N, f0, fa, tf, md) : _,_, ...
+// _ : synRingMod3D(N, f0, fa, tf, md) : si.bus((N+1)*(N+1))
 // ```
 //
 // Where:
@@ -2007,7 +2007,7 @@ with {
 // * `tf`: type of function of modulation distribution (integer, between 0 and 21)
 // * `md`: type of distribution ordering (integer between 0 and 2)
 //-----------------------------
-synRingMod3D(N, f0, fa, tf, mode) = _ <: fxRingMod3D(N, f0, fa, tf, mode);
+synRingMod3D(N, f0, fa, tf, mode) = _ <: ho.fxRingMod3D(N, f0, fa, tf, mode);
 
 
 //MODES OF SPATIAL COMPONENT SORTING
@@ -2030,3 +2030,9 @@ lastMinus2(x, y) = x^2 + x + (x-1) - 2 * y;
 lastPlus2(x, y) = x^2 + 2 * (y - x);
 
 };
+
+// Deprecated backward-compatibility alias, kept for one version and
+// scheduled for removal: the canonical name now carries the internal
+// underscore prefix (see CONTRIBUTING.md, "Variables and identifiers scoping").
+declare th deprecated "internal helper, renamed _th";
+th = _th;
