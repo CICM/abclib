@@ -861,6 +861,16 @@ with {
 // * `rt` : refreshment time in milliseconds
 // * 'normalize' : applying normalization (1) or not (0)
 //-----------------------------
+//
+// #### Test
+// ```
+// ho = library("hoa.lib");
+// os = library("oscillators.lib");
+// encoder_bus = ho.encoder(1, monoSignal(440), 0.0);
+// monoSignal(freq) = os.tosc(freq);
+// scope_test = encoder_bus : ho.scope(1, 0.1);
+// ```
+//-----------------------------
 scope(N, rt, normalize) = thisScope
 with {
     //Angle sweeping at a speed corresponding to refresh period between 0 and 2*PI
@@ -937,7 +947,7 @@ with {
 // (th functions below) and to a global driving factor.
 //========================================================================================
 
-//-------`(ho.)fxDecorrelation`----------
+//--------`(ho.)fxDecorrelation`----------
 // Spatial ambisonic decorrelation in fx mode.
 //
 // `fxDecorrelation` applies decorrelations to spatial components already created.
@@ -1011,7 +1021,7 @@ with {
     dur(d, i, p, fa, tf) = sum(ind, 22, elemdur(d, i, p, fa, tf, ind)) : int;
 };
 
-//-------`(ho.)synDecorrelation`----------
+//--------`(ho.)synDecorrelation`----------
 // Spatial ambisonic decorrelation in syn mode.
 //
 // `synDecorrelation` generates spatial decorrelated components in ambisonics from one mono signal.
@@ -1090,8 +1100,8 @@ with {
     thisSynDecorrelation = ho.synDelay(N, ld, wf, lf) : ho.fxGain(N, lg) ;
 };
 
-//-------`(ho.)fxRingMod`----------
-// Spatial ring modulation in fx mode.
+//-----------`(ho.)fxRingMod`-----------
+// Spatial ring modulation in syn mode.
 //
 // `fxRingMod` applies ring modulation to spatial components already created.
 // The ring modulation is defined for each spatial component among P=2\*n+1 at the ambisonic order `N`.
@@ -1156,7 +1166,7 @@ with {
     freq(f, i, N, tf) = sum(ind, 22, ringmodfreq(f, i, N, tf, ind)) : int;
 };
 
-//-------`(ho.)synRingMod`----------
+//----------`(ho.)synRingMod`----------
 // Spatial ring modulation in syn mode.
 //
 // `synRingMod` generates spatial components in ambisonics from one mono signal thanks to ring modulation.
@@ -1342,7 +1352,7 @@ _th(21, i, p) = sqrt(1 - ((i+1) / p - 1)^2);
 
 
 //========================================================================================
-//==================================3D Functions==========================================
+//============================3D Functions================================================
 //========================================================================================
 //========================================================================================
 
